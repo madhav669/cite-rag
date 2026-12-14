@@ -1,0 +1,14 @@
+# cite-rag
+
+> Citation-Grounded RAG Workspace with Hybrid BM25 + TF-IDF Cosine RRF Retrieval, SSE Streaming Inline Citations, Abstention Guardrails, and RAG Triad CI Eval Gates.
+
+## Key Capabilities
+- Heading-aware Markdown chunker with exact 1-based `startLine`–`endLine` spans.
+- Hybrid BM25 + TF-IDF Cosine retriever fused via Reciprocal Rank Fusion (RRF).
+- Abstention guardrail that refuses out-of-scope questions instead of hallucinating.
+- `cite-rag eval`: Automated CI quality gate measuring Context Recall, Groundedness, and Answer/Abstention Accuracy.
+- Governed by `design-guard` in CI (`@cite-rag/ui-kit` + `PR Guard`).
+
+## Links
+- GitHub: https://github.com/madhav669/cite-rag
+- License: MIT
