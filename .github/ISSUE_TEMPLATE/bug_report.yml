@@ -1,0 +1,17 @@
+name: Bug Report
+description: Report a retrieval, citation, eval, or UI bug in cite-rag.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Question / Document Input & Steps to Reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

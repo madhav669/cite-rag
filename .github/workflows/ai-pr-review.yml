@@ -1,0 +1,56 @@
+name: PR Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-guard:
+    name: PR Guard (design-guard UI check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout cite-rag
+        uses: actions/checkout@v7
+
+      - name: Checkout design-guard
+        uses: actions/checkout@v7
+        with:
+          repository: madhav669/design-guard
+          path: .design-guard-tool
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build design-guard & run UI check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd .design-guard-tool
+          npm ci
+          npm run build -w @design-guard/core -w @design-guard/adapter-react-family -w @design-guard/adapter-svelte -w @design-guard/adapter-vue -w @design-guard/adapter-native -w @design-guard/mcp-server -w design-guard
+          cd ..
+          set +e
+          node .design-guard-tool/packages/cli/dist/bin.js check apps/web/src --json > /tmp/dg-web.json
+          set -e
+          ERRORS=$(node -e '
+            const fs = require("fs");
+            const files = JSON.parse(fs.readFileSync("/tmp/dg-web.json", "utf8"));
+            let errs = 0;
+            for (const f of files) {
+              for (const d of f.diagnostics) if (d.severity === "error") errs++;
+            }
+            console.log(errs);
+          ')
+          if [ "$ERRORS" -gt 0 ]; then
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "## 🛡️ design-guard PR Gate Failed\n\nFound **$ERRORS** error-level UI/accessibility violations in \`apps/web/src\`."
+            exit 1
+          fi
+          echo "design-guard PR Gate passed (0 errors)."

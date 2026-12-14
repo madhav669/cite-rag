@@ -1,0 +1,11 @@
+name: Feature Request
+description: Suggest a new retriever, eval metric, or UI capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+    validations:
+      required: true
